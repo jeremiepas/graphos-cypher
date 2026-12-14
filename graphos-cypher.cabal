@@ -1,0 +1,85 @@
+cabal-version:      3.0
+name:               graphos-cypher
+version:            0.1.0.0
+synopsis:           OpenCypher subset AST, parser and in-memory evaluator
+description:
+  An OpenCypher subset: a typed AST, a megaparsec parser and an evaluator
+  (MATCH patterns with variable-length relationships, WHERE predicates,
+  RETURN projections, aggregates, ORDER BY / SKIP / LIMIT and graph
+  mutations) that runs directly over an in-memory graphos-types graph.
+  Extracted from the Graphos repository.
+homepage:           https://github.com/jeremiepas/graphos-cypher
+bug-reports:        https://github.com/jeremiepas/graphos-cypher/issues
+license:            MIT
+license-file:       LICENSE
+author:             jeremie de pas
+maintainer:         jeremiedepas@gmail.com
+copyright:          2026 jeremie de pas
+category:           Database, Graphs
+build-type:         Simple
+tested-with:        GHC == 9.10.3
+extra-doc-files:    README.md
+                    CHANGELOG.md
+
+source-repository head
+  type:     git
+  location: https://github.com/jeremiepas/graphos-cypher.git
+
+flag dev
+  description: Development mode: turn warnings into errors.
+  default:     False
+  manual:      True
+
+common shared
+  default-language:   Haskell2010
+  default-extensions: LambdaCase
+                      DeriveGeneric
+                      OverloadedStrings
+                      TypeApplications
+  ghc-options:        -Wall -Wcompat -Wincomplete-uni-patterns
+                      -Wincomplete-record-updates -Wredundant-constraints
+  if flag(dev)
+    ghc-options:      -Werror
+
+library
+  import:           shared
+  hs-source-dirs:   src
+  exposed-modules:
+    Graphos.Cypher.AST
+    Graphos.Cypher.Eval
+    Graphos.Cypher.Mapping
+    Graphos.Cypher.Parser
+  build-depends:
+      base           >= 4.17 && < 5
+    , graphos-types  >= 0.2 && < 0.3
+    , aeson          >= 2.0 && < 2.3
+    , containers     >= 0.6 && < 0.8
+    , fgl            >= 5.8 && < 5.9
+    , megaparsec     >= 9.0 && < 9.8
+    , regex-tdfa     >= 1.3 && < 1.4
+    , text           >= 1.2 && < 2.2
+    , text-short     >= 0.1.6 && < 0.2
+    , vector         >= 0.12 && < 0.14
+
+test-suite graphos-cypher-test
+  import:             shared
+  type:               exitcode-stdio-1.0
+  hs-source-dirs:     tests
+  main-is:            Spec.hs
+  other-modules:
+    Graphos.Cypher.EvalSpec
+    Graphos.Cypher.MappingSpec
+    Graphos.Cypher.ParserSpec
+  build-tool-depends: hspec-discover:hspec-discover >= 2.10 && < 2.12
+  ghc-options:        -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      base           >= 4.17 && < 5
+    , graphos-cypher
+    , graphos-types  >= 0.2 && < 0.3
+    , aeson          >= 2.0 && < 2.3
+    , containers     >= 0.6 && < 0.8
+    , text           >= 1.2 && < 2.2
+    , text-short     >= 0.1.6 && < 0.2
+    , vector         >= 0.12 && < 0.14
+    , QuickCheck     >= 2.14 && < 2.17
+    , hspec          >= 2.10 && < 2.12
